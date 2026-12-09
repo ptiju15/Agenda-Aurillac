@@ -435,17 +435,17 @@ function update2(){
  rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
 }
 let KS=[];
-// Dernier chiffre du K : 1 = lundi ... 7 = dimanche, 0 = tous les jours
+// La liste ne propose que les journées K réellement faites par au moins un agent à la date choisie
 function fillK(){
- const d=$("date3").value,sel=$("kcode").value,wd=d?(new Date(d+"T12:00:00").getDay()+6)%7+1:0;
- const parts=new Set(KS.flatMap(k=>k.split("-")));
- // une base (finissant par 0) ne roule pas le jour où sa variante existe (ex. K117 le dimanche => pas de K110)
- const l=KS.filter(k=>{const ps=k.split("-"),g=+ps[0].slice(-1);if(!wd)return true;if(g===wd)return true;if(g!==0)return false;return !ps.every(x=>parts.has(x.slice(0,-1)+wd))});
+ const d=$("date3").value,sel=$("kcode").value;
+ const faits=new Set(DATA.agents.map(a=>DATA.schedule[a]?.[d]).filter(Boolean));
+ const l=KS.filter(k=>faits.has(k));
  $("kcode").innerHTML="";l.forEach(k=>$("kcode").add(new Option(k,k)));
  if(l.includes(sel))$("kcode").value=sel;
 }
 function update3(){
  const k=$("kcode").value,d=$("date3").value,r=$("kResult");
+ if(!k){r.innerHTML=`<div class="kname">—</div><div class="type">Aucune journée K le ${fmtDate(d)}</div>`;return}
  const noms=DATA.agents.filter(a=>DATA.schedule[a]?.[d]===k);
  r.innerHTML=noms.length?noms.map(n=>`<div class="kname">${n}</div>`).join("")+`<div class="type">${renderCode(k)} · ${dayName(d)} ${fmtDate(d)}</div>`:`<div class="kname">—</div><div class="type">Personne ne fait ${k} le ${fmtDate(d)}</div>`;
 }
