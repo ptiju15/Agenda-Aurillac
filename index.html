@@ -374,6 +374,9 @@ input[type="date"]{
 #result1{min-height:64px !important;margin-top:8px}
 #result1{flex-direction:row !important;justify-content:flex-start !important;align-items:center;gap:16px;min-height:0 !important;padding:8px 12px !important}
 #result1 .code .badge{font-size:26px !important;padding:7px 12px !important}
+#result1 .info{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:17px;font-weight:700;color:#172333}
+#result1 .info small{display:block;font-size:11px;font-weight:600;color:#6b7280}
+#result1 .dc{font-size:12px;font-weight:800;color:#10263f;background:#e6edf5;border-radius:8px;padding:4px 7px}
 </style>
 </head>
 <body>
@@ -457,10 +460,19 @@ function init(){
  $("wPrev").onclick=()=>wStep(-1);$("wNext").onclick=()=>wStep(1);
  $("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
 }
+function infoHtml(a,d,c){
+ if(!/^K/.test(c)||d<"2026-12-13")return "";
+ const hh=(DATA.hours_ex&&DATA.hours_ex[a+"|"+d])||(DATA.hours&&DATA.hours[c]);if(!hh)return "";
+ const bef=DATA.schedule[a]?.[addDays(d,-1)]||"",aft=DATA.schedule[a]?.[addDays(d,1)]||"";
+ const sp=PAIRS[c+">"+aft],ep=PAIRS[bef+">"+c],cl=PAIRS[c]&&c.includes("-")?PAIRS[c]:(sp||ep||"");
+ let h="";if(hh[0])h+=`<div class="h"><small>Prise</small>${hh[0]}</div>`;
+ if(hh[0]&&hh[1]&&cl)return `<div class="info">${h}<div class="dc">Découché ${cl}</div><div class="h"><small>Fin</small>${hh[1]}</div></div>`;
+ if(hh[1])h+=`<div class="h"><small>Fin</small>${hh[1]}</div>`;
+ return `<div class="info">${h}${cl?`<div class="dc">Découché ${cl}</div>`:""}</div>`}
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
  if(!a){$("result1").innerHTML=`<div class="code">—</div><div class="type">Choisis un agent</div>`;return}
- $("result1").innerHTML=`<div class="code">${c?renderCode(c):"—"}</div>${c?"":`<div class="type">Aucune donnée</div>`}`;
+ $("result1").innerHTML=`<div class="code">${c?renderCode(c):"—"}</div>${c?infoHtml(a,d,c):`<div class="type">Aucune donnée</div>`}`;
 }
 function update2(){
  $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("dayPick").classList.toggle("hidden",MODE!=="day");$("weekPick").classList.toggle("hidden",MODE!=="week");
