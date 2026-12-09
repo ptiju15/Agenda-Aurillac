@@ -349,6 +349,11 @@ input[type="date"]{
 #weekTable th:first-child,#weekTable td:first-child{width:22%;text-align:left;padding-left:4px}
 #weekTable td:first-child{font-weight:700}
 #weekTable .badge{display:block;margin:0 1px;padding:4px 0;font-size:11px;line-height:1.15;border-radius:6px}
+
+/* ===== Recherche 3 : journée K + date -> agent(s) ===== */
+#kResult{width:100%;margin-top:12px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#kResult .kname{font-size:28px;font-weight:850;line-height:1.15}
+#kResult .type{font-size:15px;text-transform:none;letter-spacing:0;margin-top:6px}
 </style>
 </head>
 <body>
@@ -374,9 +379,11 @@ input[type="date"]{
 
 <section class="card">
 <h2><span class="num">3</span> Rechercher une journée K</h2>
-<div><label for="kcode">Code journée K</label><select id="kcode"></select></div>
-<div class="tablewrap"><table id="kResultsTable"><thead><tr><th>Date</th><th>Jour</th><th>Agent</th><th>Journée</th></tr></thead><tbody id="kResults"></tbody></table></div>
-<div id="kCount" class="note"></div>
+<div class="search1-fields">
+<div><label for="kcode">Journée K</label><select id="kcode"></select></div>
+<div><label for="date3">Date</label><input id="date3" type="date"></div>
+</div>
+<div id="kResult" class="result"></div>
 </section>
 <div class="footer">Planning 2026 · Aurillac · Fonctionne directement dans Safari</div>
 </main>
@@ -404,16 +411,17 @@ function init(){
  $("period").textContent=`Du ${fmtDate(DATA.period.start)} au ${fmtDate(DATA.period.end)}`;
  $("date1").min=DATA.period.start;$("date1").max=DATA.period.end;
  $("date2").min=DATA.period.start;$("date2").max=DATA.period.end;
+ $("date3").min=DATA.period.start;$("date3").max=DATA.period.end;
  const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
  const d0=today<DATA.period.start?DATA.period.start:today>DATA.period.end?DATA.period.end:today;
- $("date1").value=d0;$("date2").value=d0;
+ $("date1").value=d0;$("date2").value=d0;$("date3").value=d0;
  $("agent").add(new Option("— Choisir un agent —",""));
  DATA.agents.forEach(a=>$("agent").add(new Option(a,a)));
  $("agent").value="";
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
  ks.forEach(k=>$("kcode").add(new Option(k,k)));
  update1();update2();update3();
- $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
+ $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("date3").onchange=update3;$("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
 }
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
@@ -427,9 +435,9 @@ function update2(){
  rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
 }
 function update3(){
- const k=$("kcode").value,t=$("kResults");t.innerHTML="";let n=0;
- DATA.agents.forEach(a=>Object.entries(DATA.schedule[a]).forEach(([d,c])=>{if(c===k){n++;let tr=document.createElement("tr");tr.innerHTML=`<td>${fmtDate(d)}</td><td>${dayName(d)}</td><td>${a}</td><td class="center">${renderCode(c)}</td>`;t.appendChild(tr)}}));
- $("kCount").textContent=`${n} occurrence${n>1?"s":""} trouvée${n>1?"s":""}`;
+ const k=$("kcode").value,d=$("date3").value,r=$("kResult");
+ const noms=DATA.agents.filter(a=>DATA.schedule[a]?.[d]===k);
+ r.innerHTML=noms.length?noms.map(n=>`<div class="kname">${n}</div>`).join("")+`<div class="type">${renderCode(k)} · ${dayName(d)} ${fmtDate(d)}</div>`:`<div class="kname">—</div><div class="type">Personne ne fait ${k} le ${fmtDate(d)}</div>`;
 }
 fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;init()});
 </script>
