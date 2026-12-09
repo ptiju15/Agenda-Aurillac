@@ -372,9 +372,10 @@ let DATA=null;
 const $=id=>document.getElementById(id);
 const fmtDate=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"});
 const dayName=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
-function typeOf(code){if(!code)return ""; if(code.startsWith("K"))return "Travail"; if(code==="d")return "FAC"; if(code==="D")return "RM"; return "Repos"}
+function typeOf(code){if(!code)return ""; if(code.startsWith("K"))return "Travail"; if(code==="d")return "FAC"; if(code==="D")return "RM"; if(code==="bascule")return "Bascule"; return "Repos"}
 function cls(code){let t=typeOf(code);return t==="Travail"?"work":t==="FAC"?"fac":t==="RM"?"rm":"rp"}
-function renderCode(code){if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code}</span>`}
+function renderCode(code){if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code==="bascule"?"Bascule":code}</span>`}
+function rosterFor(d){let r=DATA.rosters[0].agents;DATA.rosters.forEach(x=>{if(x.from<=d)r=x.agents});return r}
 function init(){
  $("period").textContent=`Du ${fmtDate(DATA.period.start)} au ${fmtDate(DATA.period.end)}`;
  $("date1").min=DATA.period.start;$("date1").max=DATA.period.end;
@@ -393,7 +394,7 @@ function update1(){
 }
 function update2(){
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
- DATA.agents.forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
+ rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
 }
 function update3(){
  const k=$("kcode").value,t=$("kResults");t.innerHTML="";let n=0;

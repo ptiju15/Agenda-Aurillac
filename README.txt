@@ -14,4 +14,4 @@ Pour l'utiliser comme une application installable :
 3. Bouton Partager -> « Sur l'écran d'accueil ».
 4. L'icône ouvre l'application en plein écran.
 
-Le fichier `data.json` contient les données issues de `agenda_Aurillac(3).xlsx`.
+Le fichier `data.json` contient les données issues de `agenda_Aurillac(3).xlsx` (31/08 au 12/12/2026) puis de la grille AC 181A (13/12/2026 au 28/03/2027, nouveaux noms à partir du 13/12).
