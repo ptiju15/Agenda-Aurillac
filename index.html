@@ -419,9 +419,9 @@ function init(){
  DATA.agents.forEach(a=>$("agent").add(new Option(a,a)));
  $("agent").value="";
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
- ks.forEach(k=>$("kcode").add(new Option(k,k)));
- update1();update2();update3();
- $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("date3").onchange=update3;$("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
+ KS=ks;
+ fillK();update1();update2();update3();
+ $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("date3").onchange=()=>{fillK();update3()};$("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
 }
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
@@ -433,6 +433,14 @@ function update2(){
  if(MODE==="week"){updateWeek();return}
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
  rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
+}
+let KS=[];
+// Dernier chiffre du K : 1 = lundi ... 7 = dimanche, 0 = tous les jours
+function fillK(){
+ const d=$("date3").value,sel=$("kcode").value,wd=d?(new Date(d+"T12:00:00").getDay()+6)%7+1:0;
+ const l=KS.filter(k=>{const g=+k.charAt(k.indexOf("-")<0?k.length-1:k.indexOf("-")-1);return !wd||g===0||g===wd});
+ $("kcode").innerHTML="";l.forEach(k=>$("kcode").add(new Option(k,k)));
+ if(l.includes(sel))$("kcode").value=sel;
 }
 function update3(){
  const k=$("kcode").value,d=$("date3").value,r=$("kResult");
