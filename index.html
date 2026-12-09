@@ -367,6 +367,9 @@ input[type="date"]{
 .le.edge b{left:1px}
 .lc::before,.sp::before{display:none}
 .lc b{position:static;display:block;text-align:center;background:none;padding:0;top:0}
+.wk{display:flex;gap:8px}
+.wk select{flex:1}
+.wk button{width:46px;height:46px;padding:0;font-size:24px;line-height:1}
 </style>
 </head>
 <body>
@@ -384,9 +387,9 @@ input[type="date"]{
 <section class="card">
 <h2><span class="num">2</span> Rechercher une date</h2>
 <div class="seg"><button type="button" id="modeDay" class="on">Jour</button><button type="button" id="modeWeek">Semaine</button></div>
-<div><label for="date2">Date</label><input id="date2" type="date"></div>
+<div id="dayPick"><label for="date2">Date</label><input id="date2" type="date"></div>
+<div id="weekPick" class="hidden"><label for="weekSel">Semaine</label><div class="wk"><button type="button" id="wPrev" aria-label="Semaine précédente">‹</button><select id="weekSel"></select><button type="button" id="wNext" aria-label="Semaine suivante">›</button></div></div>
 <div id="dayBox" class="tablewrap"><table id="dateResultsTable"><thead><tr><th>Agent</th><th>Journée</th></tr></thead><tbody id="dateResults"></tbody></table></div>
-<div id="weekNote" class="note hidden"></div>
 <div id="weekBox" class="tablewrap hidden"><table id="weekTable"><thead id="weekHead"></thead><tbody id="weekResults"></tbody></table></div>
 </section>
 
@@ -418,7 +421,7 @@ function weekCode(c){if(c==="bascule")return "";if(!c)return '<span class="empty
 function updateWeek(){
  const days=weekDays($("date2").value),names=[];
  days.forEach(d=>rosterFor(d).forEach(a=>{if(!names.includes(a))names.push(a)}));
- $("weekNote").textContent=`Semaine du ${fmtDate(days[0])} au ${fmtDate(days[6])}`;
+ $("weekSel").value=days[0];
  $("weekHead").innerHTML="<tr><th>Agent</th>"+days.map(d=>`<th>${dayName(d).slice(0,3)}<br>${d.slice(8)}</th>`).join("")+"</tr>";
  const cd=(a,d)=>DATA.schedule[a]?.[d]||"";
  $("weekResults").innerHTML=names.map(a=>`<tr><td>${a}</td>`+days.map((d,i)=>{const c=cd(a,d),bef=cd(a,addDays(d,-1)),aft=cd(a,addDays(d,1));let h="";
@@ -443,8 +446,12 @@ function init(){
  $("agent").value="";
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
  KS=ks;
+ {const ws=weekDays(DATA.period.start)[0];let m=ws;while(m<=DATA.period.end){$("weekSel").add(new Option(`${fmtDate(m).slice(0,5)} → ${fmtDate(addDays(m,6))}`,m));m=addDays(m,7)}}
  fillK();update1();update2();update3();
- $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("date3").onchange=()=>{fillK();update3()};$("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
+ $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("date3").onchange=()=>{fillK();update3()};$("weekSel").onchange=()=>{$("date2").value=$("weekSel").value;update2()};
+ const wStep=n=>{const i=$("weekSel").selectedIndex+n;if(i>=0&&i<$("weekSel").options.length){$("weekSel").selectedIndex=i;$("weekSel").onchange()}};
+ $("wPrev").onclick=()=>wStep(-1);$("wNext").onclick=()=>wStep(1);
+ $("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
 }
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
@@ -452,7 +459,7 @@ function update1(){
  $("result1").innerHTML=`<div class="code">${c?renderCode(c):"—"}</div><div class="type">${c?typeOf(c):"Aucune donnée"}</div>`;
 }
 function update2(){
- $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("weekNote").classList.toggle("hidden",MODE!=="week");
+ $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("dayPick").classList.toggle("hidden",MODE!=="day");$("weekPick").classList.toggle("hidden",MODE!=="week");
  if(MODE==="week"){updateWeek();return}
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
  rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
