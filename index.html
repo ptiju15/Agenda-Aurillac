@@ -398,6 +398,25 @@ input[type="date"]{
 #hrsCard .info small{font-size:10px}
 #hrsCard .dc{font-size:10px;padding:3px 5px}
 #hrsCard{padding:10px 12px}
+.badge.work{background:#55608a;color:#fff}
+.badge.rp{background:#eef0f6;color:#8a93b3}
+.badge.fac{background:transparent;color:#9a9484;border:1.5px dashed #c9c3b4}
+.badge.rm{background:#d9d4ee;color:#4b3a73}
+#hrsCard b{color:#c9d0ea}
+#hrsCard b.c-TE{color:#62d462}
+#hrsCard b.c-CDC{color:#e9d7ab}
+#hrsCard b.c-BRD{color:#c458d6}
+#hrsCard b.c-MSA{color:#41bdb6}
+#hrsCard b.c-BLG{color:#f1d96e}
+#hrsCard b.c-CLE{color:#f1a6f4}
+#hrsCard b.c-FIG{color:#dc7f96}
+.badge.v-TE{background:#62d462 !important;color:#10263f !important}
+.badge.v-CDC{background:#e9d7ab !important;color:#10263f !important}
+.badge.v-BRD{background:#c458d6 !important;color:#fff !important}
+.badge.v-MSA{background:#41bdb6 !important;color:#10263f !important}
+.badge.v-BLG{background:#f1d96e !important;color:#10263f !important}
+.badge.v-CLE{background:#f1a6f4 !important;color:#10263f !important}
+.badge.v-FIG{background:#dc7f96 !important;color:#fff !important}
 </style>
 </head>
 <body>
@@ -438,14 +457,15 @@ const fmtDate=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-di
 const dayName=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
 function typeOf(code){if(!code)return ""; if(code.startsWith("K"))return "Travail"; if(code==="d")return "FAC"; if(code==="D")return "RM"; if(code==="bascule")return ""; return "Repos"}
 function cls(code){let t=typeOf(code);return t==="Travail"?"work":t==="FAC"?"fac":t==="RM"?"rm":"rp"}
-function renderCode(code){if(code==="bascule")return "";if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code}</span>`}
+function cityOf(a,d,c){if(!c||!/^K/.test(c))return "";if(c.includes("-"))return PAIRS[c]||"";const bef=DATA.schedule[a]?.[addDays(d,-1)]||"",aft=DATA.schedule[a]?.[addDays(d,1)]||"";return PAIRS[c+">"+aft]||PAIRS[bef+">"+c]||""}
+function renderCode(code,city){if(code==="bascule")return "";if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}${city?" v-"+city:""}">${code==="d"?"d":code.replace("-","<br>")}</span>`}
 let MODE="day";
 function weekDays(d){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return [...Array(7)].map((_,i)=>{const x=new Date(t);x.setDate(t.getDate()+i);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`})}
 const PAIRS={};
 "TE:K221>K230,K220>K230,K220>K235,K226>K237,K227>K231,K225>K236;CDC:K310>K324,K310>K325,K310>K320,K311>K320,K355>K366,K317>K321;BRD:K150>K160,K151>K160,K150>K165;MSA:K174>K185,K431>K442,K517>K521,K437>K441;BLG:K916>K927,K415>K426;FIG:K347>K351".split(";").forEach(g=>{const[v,l]=g.split(":");l.split(",").forEach(p=>PAIRS[p]=v)});
 PAIRS["K120-K130"]="CLE";PAIRS["K125-K135"]="CLE";
 function addDays(d,n){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
-function weekCode(c){if(c==="bascule")return "";if(!c)return '<span class="empty">·</span>';const l=c==="d"?"FAC":c.replace("-","<br>");return `<span class="badge ${cls(c)}">${l}</span>`}
+function weekCode(c,city){if(c==="bascule")return "";if(!c)return '<span class="empty">·</span>';const l=c==="d"?"d":c.replace("-","<br>");return `<span class="badge ${cls(c)}${city?" v-"+city:""}">${l}</span>`}
 function updateWeek(){
  const days=weekDays($("date2").value),names=[];
  days.forEach(d=>rosterFor(d).forEach(a=>{if(!names.includes(a))names.push(a)}));
@@ -458,7 +478,7 @@ function updateWeek(){
   const sp=PAIRS[c+">"+aft],ep=PAIRS[bef+">"+c];
   if(sp)h+=`<i class="lk ls${i==6?" edge":""}"><b>${sp}</b></i>`;
   if(ep)h+=`<i class="lk le${i==0?" edge":""}">${i==0?`<b>${ep}</b>`:""}</i>`;
-  return {c,h,i,a,d}}).map((x,_,all)=>{const row=all.some(y=>y.h);return `<td data-a="${x.a}" data-d="${x.d}">${weekCode(x.c)}${x.h||(row?'<i class="lk sp"></i>':"")}</td>`}).join("")+"</tr>").join("");
+  return {c,h,i,a,d,city:cityOf(a,d,c)}}).map((x,_,all)=>{const row=all.some(y=>y.h);return `<td data-a="${x.a}" data-d="${x.d}">${weekCode(x.c,x.city)}${x.h||(row?'<i class="lk sp"></i>':"")}</td>`}).join("")+"</tr>").join("");
 }
 function setMode(m){MODE=m;$("modeDay").classList.toggle("on",m==="day");$("modeWeek").classList.toggle("on",m==="week");update2()}
 function rosterFor(d){let r=DATA.rosters[0].agents;DATA.rosters.forEach(x=>{if(x.from<=d)r=x.agents});return r}
@@ -495,13 +515,13 @@ function infoHtml(a,d,c){
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
  if(!a){$("result1").innerHTML=`<div class="code">—</div><div class="type">Choisis un agent</div>`;return}
- $("result1").innerHTML=`<div class="code">${c?renderCode(c):"—"}</div>${c?infoHtml(a,d,c):`<div class="type">Aucune donnée</div>`}`;
+ $("result1").innerHTML=`<div class="code">${c?renderCode(c,cityOf(a,d,c)):"—"}</div>${c?infoHtml(a,d,c):`<div class="type">Aucune donnée</div>`}`;
 }
 function update2(){
  $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("dayPick").classList.toggle("hidden",MODE!=="day");$("weekPick").classList.toggle("hidden",MODE!=="week");
  if(MODE==="week"){updateWeek();return}
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
- [...rosterFor(d)].sort((x,y)=>x.localeCompare(y,"fr")).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td><td class="hcell">${c?infoHtml(a,d,c):""}</td>`;t.appendChild(tr)});
+ [...rosterFor(d)].sort((x,y)=>x.localeCompare(y,"fr")).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c,cityOf(a,d,c))}</td><td class="hcell">${c?infoHtml(a,d,c):""}</td>`;t.appendChild(tr)});
 }
 let KS=[];
 // La liste ne propose que les journées K réellement faites par au moins un agent à la date choisie
@@ -525,5 +545,5 @@ fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;init()});
 if(!b||!td){c.style.display="none";return}
 const code=td.dataset.code||b.firstChild.textContent.trim(),a=td.dataset.a,d=td.dataset.d,full=DATA.schedule[a]?.[d]||"",inf=infoHtml(a,d,full);
 if(!inf){c.style.display="none";return}
-const dn=new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","");c.innerHTML=`<div class="row"><div class="who">${a}<br>${dn}</div><b>${full.replace("-","<br>")}</b>${inf}</div>`;c.style.display="block"});</script>
+const dn=new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","");c.innerHTML=`<div class="row"><div class="who">${a}<br>${dn}</div><b class="${cityOf(a,d,full)?"c-"+cityOf(a,d,full):""}">${full.replace("-","<br>")}</b>${inf}</div>`;c.style.display="block"});</script>
 </body></html>
