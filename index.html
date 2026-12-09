@@ -380,7 +380,9 @@ function init(){
  $("period").textContent=`Du ${fmtDate(DATA.period.start)} au ${fmtDate(DATA.period.end)}`;
  $("date1").min=DATA.period.start;$("date1").max=DATA.period.end;
  $("date2").min=DATA.period.start;$("date2").max=DATA.period.end;
- $("date1").value=DATA.period.start;$("date2").value=DATA.period.start;
+ const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+ const d0=today<DATA.period.start?DATA.period.start:today>DATA.period.end?DATA.period.end:today;
+ $("date1").value=d0;$("date2").value=d0;
  DATA.agents.forEach(a=>$("agent").add(new Option(a,a)));
  $("agent").value=DATA.agents.includes("BOYER")?"BOYER":DATA.agents[0];
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
