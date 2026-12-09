@@ -354,6 +354,19 @@ input[type="date"]{
 #kResult{width:100%;margin-top:12px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #kResult .kname{font-size:28px;font-weight:850;line-height:1.15}
 #kResult .type{font-size:15px;text-transform:none;letter-spacing:0;margin-top:6px}
+
+/* Recherche 2 (semaine) : traits de découché */
+#weekTable td{position:relative;overflow:visible !important}#weekTable tr{overflow:visible}
+.lk{display:block;height:15px;position:relative;margin-top:2px}
+.lk::before{content:"";position:absolute;top:0;height:6px;border:2px solid #10263f}
+.ls::before{left:50%;right:-1px;border-top:0;border-right:0}
+.le::before{left:-1px;right:50%;border-top:0;border-left:0}
+.lk b{position:absolute;top:4px;font-size:9px;line-height:11px;font-weight:800;color:#10263f;background:#fff;padding:0 2px;z-index:2}
+.ls b{right:0;transform:translateX(50%)}
+.ls.edge b{transform:none;right:1px}
+.le.edge b{left:1px}
+.lc::before,.sp::before{display:none}
+.lc b{position:static;display:block;text-align:center;background:none;padding:0;top:0}
 </style>
 </head>
 <body>
@@ -397,13 +410,23 @@ function cls(code){let t=typeOf(code);return t==="Travail"?"work":t==="FAC"?"fac
 function renderCode(code){if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code==="bascule"?"Bascule":code}</span>`}
 let MODE="day";
 function weekDays(d){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return [...Array(7)].map((_,i)=>{const x=new Date(t);x.setDate(t.getDate()+i);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`})}
+const PAIRS={};
+"TE:K221>K230,K220>K230,K220>K235,K226>K237,K227>K231,K225>K236;CDC:K310>K324,K310>K325,K310>K320,K311>K320,K355>K366,K317>K321;BRD:K150>K160,K151>K160,K150>K165;MSA:K174>K185,K431>K442,K517>K521,K437>K441;BLG:K916>K927,K415>K426;FIG:K347>K351".split(";").forEach(g=>{const[v,l]=g.split(":");l.split(",").forEach(p=>PAIRS[p]=v)});
+PAIRS["K120-K130"]="CLE";PAIRS["K125-K135"]="CLE";
+function addDays(d,n){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
 function weekCode(c){if(!c)return '<span class="empty">·</span>';const l=c==="d"?"FAC":c==="bascule"?"Basc.":c.replace("-","<br>");return `<span class="badge ${cls(c)}">${l}</span>`}
 function updateWeek(){
  const days=weekDays($("date2").value),names=[];
  days.forEach(d=>rosterFor(d).forEach(a=>{if(!names.includes(a))names.push(a)}));
  $("weekNote").textContent=`Semaine du ${fmtDate(days[0])} au ${fmtDate(days[6])}`;
  $("weekHead").innerHTML="<tr><th>Agent</th>"+days.map(d=>`<th>${dayName(d).slice(0,3)}<br>${d.slice(8)}</th>`).join("")+"</tr>";
- $("weekResults").innerHTML=names.map(a=>`<tr><td>${a}</td>`+days.map(d=>`<td>${weekCode(DATA.schedule[a]?.[d])}</td>`).join("")+"</tr>").join("");
+ const cd=(a,d)=>DATA.schedule[a]?.[d]||"";
+ $("weekResults").innerHTML=names.map(a=>`<tr><td>${a}</td>`+days.map((d,i)=>{const c=cd(a,d),bef=cd(a,addDays(d,-1)),aft=cd(a,addDays(d,1));let h="";
+  if(PAIRS[c]&&!c.includes(">")&&c.includes("-"))h+=`<i class="lk lc"><b>${PAIRS[c]}</b></i>`;
+  const sp=PAIRS[c+">"+aft],ep=PAIRS[bef+">"+c];
+  if(sp)h+=`<i class="lk ls${i==6?" edge":""}"><b>${sp}</b></i>`;
+  if(ep)h+=`<i class="lk le${i==0?" edge":""}">${i==0?`<b>${ep}</b>`:""}</i>`;
+  return {c,h,i}}).map((x,_,all)=>{const row=all.some(y=>y.h);return `<td>${weekCode(x.c)}${x.h||(row?'<i class="lk sp"></i>':"")}</td>`}).join("")+"</tr>").join("");
 }
 function setMode(m){MODE=m;$("modeDay").classList.toggle("on",m==="day");$("modeWeek").classList.toggle("on",m==="week");update2()}
 function rosterFor(d){let r=DATA.rosters[0].agents;DATA.rosters.forEach(x=>{if(x.from<=d)r=x.agents});return r}
