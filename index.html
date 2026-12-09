@@ -383,8 +383,9 @@ function init(){
  const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
  const d0=today<DATA.period.start?DATA.period.start:today>DATA.period.end?DATA.period.end:today;
  $("date1").value=d0;$("date2").value=d0;
+ $("agent").add(new Option("— Choisir un agent —",""));
  DATA.agents.forEach(a=>$("agent").add(new Option(a,a)));
- $("agent").value=DATA.agents.includes("BOYER")?"BOYER":DATA.agents[0];
+ $("agent").value="";
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
  ks.forEach(k=>$("kcode").add(new Option(k,k)));
  update1();update2();update3();
@@ -392,6 +393,7 @@ function init(){
 }
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
+ if(!a){$("result1").innerHTML=`<div class="code">—</div><div class="type">Choisis un agent</div>`;return}
  $("result1").innerHTML=`<div class="code">${c?renderCode(c):"—"}</div><div class="type">${c?typeOf(c):"Aucune donnée"}</div>`;
 }
 function update2(){
