@@ -1,6 +1,6 @@
 {
-  "name": "Qui fait quoi ? — Aurillac",
-  "short_name": "Qui fait quoi ?",
+  "name": "Agenda Aurillac",
+  "short_name": "Agenda Aurillac",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f6f8",
