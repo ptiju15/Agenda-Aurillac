@@ -405,16 +405,16 @@ let DATA=null;
 const $=id=>document.getElementById(id);
 const fmtDate=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"});
 const dayName=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
-function typeOf(code){if(!code)return ""; if(code.startsWith("K"))return "Travail"; if(code==="d")return "FAC"; if(code==="D")return "RM"; if(code==="bascule")return "Bascule"; return "Repos"}
+function typeOf(code){if(!code)return ""; if(code.startsWith("K"))return "Travail"; if(code==="d")return "FAC"; if(code==="D")return "RM"; if(code==="bascule")return ""; return "Repos"}
 function cls(code){let t=typeOf(code);return t==="Travail"?"work":t==="FAC"?"fac":t==="RM"?"rm":"rp"}
-function renderCode(code){if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code==="bascule"?"Bascule":code}</span>`}
+function renderCode(code){if(code==="bascule")return "";if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code}</span>`}
 let MODE="day";
 function weekDays(d){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return [...Array(7)].map((_,i)=>{const x=new Date(t);x.setDate(t.getDate()+i);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`})}
 const PAIRS={};
 "TE:K221>K230,K220>K230,K220>K235,K226>K237,K227>K231,K225>K236;CDC:K310>K324,K310>K325,K310>K320,K311>K320,K355>K366,K317>K321;BRD:K150>K160,K151>K160,K150>K165;MSA:K174>K185,K431>K442,K517>K521,K437>K441;BLG:K916>K927,K415>K426;FIG:K347>K351".split(";").forEach(g=>{const[v,l]=g.split(":");l.split(",").forEach(p=>PAIRS[p]=v)});
 PAIRS["K120-K130"]="CLE";PAIRS["K125-K135"]="CLE";
 function addDays(d,n){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
-function weekCode(c){if(!c)return '<span class="empty">·</span>';const l=c==="d"?"FAC":c==="bascule"?"Basc.":c.replace("-","<br>");return `<span class="badge ${cls(c)}">${l}</span>`}
+function weekCode(c){if(c==="bascule")return "";if(!c)return '<span class="empty">·</span>';const l=c==="d"?"FAC":c.replace("-","<br>");return `<span class="badge ${cls(c)}">${l}</span>`}
 function updateWeek(){
  const days=weekDays($("date2").value),names=[];
  days.forEach(d=>rosterFor(d).forEach(a=>{if(!names.includes(a))names.push(a)}));
