@@ -339,6 +339,16 @@ input[type="date"]{
   #kResultsTable th:nth-child(4),
   #kResultsTable td:nth-child(4){width:30% !important;}
 }
+
+/* ===== Recherche 2 : mode Semaine ===== */
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;height:40px;background:#e8edf3;color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+#weekTable th{text-align:center;padding:5px 1px;font-size:11px;line-height:1.15;white-space:normal}
+#weekTable td{padding:4px 1px;text-align:center;white-space:normal;font-size:11px}
+#weekTable th:first-child,#weekTable td:first-child{width:22%;text-align:left;padding-left:4px}
+#weekTable td:first-child{font-weight:700}
+#weekTable .badge{display:block;margin:0 1px;padding:4px 0;font-size:11px;line-height:1.15;border-radius:6px}
 </style>
 </head>
 <body>
@@ -355,8 +365,11 @@ input[type="date"]{
 
 <section class="card">
 <h2><span class="num">2</span> Rechercher une date</h2>
+<div class="seg"><button type="button" id="modeDay" class="on">Jour</button><button type="button" id="modeWeek">Semaine</button></div>
 <div><label for="date2">Date</label><input id="date2" type="date"></div>
-<div class="tablewrap"><table id="dateResultsTable"><thead><tr><th>Agent</th><th>Journée</th></tr></thead><tbody id="dateResults"></tbody></table></div>
+<div id="dayBox" class="tablewrap"><table id="dateResultsTable"><thead><tr><th>Agent</th><th>Journée</th></tr></thead><tbody id="dateResults"></tbody></table></div>
+<div id="weekNote" class="note hidden"></div>
+<div id="weekBox" class="tablewrap hidden"><table id="weekTable"><thead id="weekHead"></thead><tbody id="weekResults"></tbody></table></div>
 </section>
 
 <section class="card">
@@ -375,6 +388,17 @@ const dayName=ds=>new Date(ds+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"
 function typeOf(code){if(!code)return ""; if(code.startsWith("K"))return "Travail"; if(code==="d")return "FAC"; if(code==="D")return "RM"; if(code==="bascule")return "Bascule"; return "Repos"}
 function cls(code){let t=typeOf(code);return t==="Travail"?"work":t==="FAC"?"fac":t==="RM"?"rm":"rp"}
 function renderCode(code){if(!code)return '<span class="empty">Aucune donnée</span>';return `<span class="badge ${cls(code)}">${code==="d"?"FAC":code==="bascule"?"Bascule":code}</span>`}
+let MODE="day";
+function weekDays(d){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return [...Array(7)].map((_,i)=>{const x=new Date(t);x.setDate(t.getDate()+i);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`})}
+function weekCode(c){if(!c)return '<span class="empty">·</span>';const l=c==="d"?"FAC":c==="bascule"?"Basc.":c.replace("-","<br>");return `<span class="badge ${cls(c)}">${l}</span>`}
+function updateWeek(){
+ const days=weekDays($("date2").value),names=[];
+ days.forEach(d=>rosterFor(d).forEach(a=>{if(!names.includes(a))names.push(a)}));
+ $("weekNote").textContent=`Semaine du ${fmtDate(days[0])} au ${fmtDate(days[6])}`;
+ $("weekHead").innerHTML="<tr><th>Agent</th>"+days.map(d=>`<th>${dayName(d).slice(0,3)}<br>${d.slice(8)}</th>`).join("")+"</tr>";
+ $("weekResults").innerHTML=names.map(a=>`<tr><td>${a}</td>`+days.map(d=>`<td>${weekCode(DATA.schedule[a]?.[d])}</td>`).join("")+"</tr>").join("");
+}
+function setMode(m){MODE=m;$("modeDay").classList.toggle("on",m==="day");$("modeWeek").classList.toggle("on",m==="week");update2()}
 function rosterFor(d){let r=DATA.rosters[0].agents;DATA.rosters.forEach(x=>{if(x.from<=d)r=x.agents});return r}
 function init(){
  $("period").textContent=`Du ${fmtDate(DATA.period.start)} au ${fmtDate(DATA.period.end)}`;
@@ -389,7 +413,7 @@ function init(){
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
  ks.forEach(k=>$("kcode").add(new Option(k,k)));
  update1();update2();update3();
- $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;
+ $("agent").onchange=update1;$("date1").onchange=update1;$("date2").onchange=update2;$("kcode").onchange=update3;$("modeDay").onclick=()=>setMode("day");$("modeWeek").onclick=()=>setMode("week");
 }
 function update1(){
  const a=$("agent").value,d=$("date1").value,c=DATA.schedule[a]?.[d];
@@ -397,6 +421,8 @@ function update1(){
  $("result1").innerHTML=`<div class="code">${c?renderCode(c):"—"}</div><div class="type">${c?typeOf(c):"Aucune donnée"}</div>`;
 }
 function update2(){
+ $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("weekNote").classList.toggle("hidden",MODE!=="week");
+ if(MODE==="week"){updateWeek();return}
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
  rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
 }
