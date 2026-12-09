@@ -428,6 +428,7 @@ function weekCode(c){if(c==="bascule")return "";if(!c)return '<span class="empty
 function updateWeek(){
  const days=weekDays($("date2").value),names=[];
  days.forEach(d=>rosterFor(d).forEach(a=>{if(!names.includes(a))names.push(a)}));
+ names.sort((x,y)=>x.localeCompare(y,"fr"));
  $("weekSel").value=days[0];
  $("weekHead").innerHTML="<tr><th>Agent</th>"+days.map(d=>`<th>${dayName(d).slice(0,3)}<br>${d.slice(8)}</th>`).join("")+"</tr>";
  const cd=(a,d)=>DATA.schedule[a]?.[d]||"";
@@ -449,7 +450,7 @@ function init(){
  const d0=today<DATA.period.start?DATA.period.start:today>DATA.period.end?DATA.period.end:today;
  $("date1").value=d0;$("date2").value=d0;$("date3").value=d0;
  $("agent").add(new Option("— Choisir un agent —",""));
- DATA.agents.forEach(a=>$("agent").add(new Option(a,a)));
+ [...DATA.agents].sort((x,y)=>x.localeCompare(y,"fr")).forEach(a=>$("agent").add(new Option(a,a)));
  $("agent").value="";
  const ks=[...new Set(DATA.agents.flatMap(a=>Object.values(DATA.schedule[a]).filter(x=>x&&x.startsWith("K"))))].sort();
  KS=ks;
@@ -479,7 +480,7 @@ function update2(){
  $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("dayPick").classList.toggle("hidden",MODE!=="day");$("weekPick").classList.toggle("hidden",MODE!=="week");
  if(MODE==="week"){updateWeek();return}
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
- rosterFor(d).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
+ [...rosterFor(d)].sort((x,y)=>x.localeCompare(y,"fr")).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
 }
 let KS=[];
 // La liste ne propose que les journées K réellement faites par au moins un agent à la date choisie
