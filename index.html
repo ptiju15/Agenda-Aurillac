@@ -438,7 +438,9 @@ let KS=[];
 // Dernier chiffre du K : 1 = lundi ... 7 = dimanche, 0 = tous les jours
 function fillK(){
  const d=$("date3").value,sel=$("kcode").value,wd=d?(new Date(d+"T12:00:00").getDay()+6)%7+1:0;
- const l=KS.filter(k=>{const g=+k.charAt(k.indexOf("-")<0?k.length-1:k.indexOf("-")-1);return !wd||g===0||g===wd});
+ const parts=new Set(KS.flatMap(k=>k.split("-")));
+ // une base (finissant par 0) ne roule pas le jour où sa variante existe (ex. K117 le dimanche => pas de K110)
+ const l=KS.filter(k=>{const ps=k.split("-"),g=+ps[0].slice(-1);if(!wd)return true;if(g===wd)return true;if(g!==0)return false;return !ps.every(x=>parts.has(x.slice(0,-1)+wd))});
  $("kcode").innerHTML="";l.forEach(k=>$("kcode").add(new Option(k,k)));
  if(l.includes(sel))$("kcode").value=sel;
 }
