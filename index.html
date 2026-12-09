@@ -377,6 +377,27 @@ input[type="date"]{
 #result1 .info{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:17px;font-weight:700;color:#172333}
 #result1 .info small{display:block;font-size:11px;font-weight:600;color:#6b7280}
 #result1 .dc{font-size:12px;font-weight:800;color:#10263f;background:#e6edf5;border-radius:8px;padding:4px 7px}
+#dateResults .hcell{padding:2px 4px;text-align:left}
+#dateResults .info{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#172333;flex-wrap:nowrap;white-space:nowrap}
+#dateResults .info small{display:block;font-size:9px;font-weight:600;color:#6b7280}
+#dateResults .dc{font-size:9px;letter-spacing:-.1px;font-weight:800;color:#10263f;background:#e6edf5;border-radius:6px;padding:3px 5px}
+#hrsCard{position:fixed;left:12px;right:12px;bottom:14px;background:#10263f;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none;z-index:50}
+#hrsCard .who{font-size:12px;font-weight:700;letter-spacing:1px;color:#b8c4d3;margin-bottom:2px}
+#hrsCard b{font-size:22px;color:#42e33b}
+#hrsCard .info{display:flex;align-items:center;gap:16px;margin-top:6px;font-size:18px;font-weight:700;color:#fff}
+#hrsCard .info small{display:block;font-size:11px;font-weight:600;color:#b8c4d3}
+#hrsCard .dc{font-size:12px;font-weight:800;color:#10263f;background:#e6edf5;border-radius:8px;padding:4px 7px}
+#dateResultsTable th:nth-child(1),#dateResultsTable td:nth-child(1){width:25% !important;text-align:left !important}
+#dateResultsTable th:nth-child(2),#dateResultsTable td:nth-child(2){width:20% !important;text-align:center !important}
+#dateResultsTable th:nth-child(3),#dateResultsTable td:nth-child(3){width:55% !important}
+#dateResults td{overflow:visible !important}
+#hrsCard .row{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#hrsCard .who{font-size:11px;line-height:1.3;margin:0;text-transform:uppercase;min-width:58px}
+#hrsCard b{font-size:20px;line-height:1.05}
+#hrsCard .info{margin-top:0;gap:8px;font-size:16px}
+#hrsCard .info small{font-size:10px}
+#hrsCard .dc{font-size:10px;padding:3px 5px}
+#hrsCard{padding:10px 12px}
 </style>
 </head>
 <body>
@@ -396,7 +417,7 @@ input[type="date"]{
 <div class="seg"><button type="button" id="modeDay" class="on">Jour</button><button type="button" id="modeWeek">Semaine</button></div>
 <div id="dayPick"><label for="date2">Date</label><input id="date2" type="date"></div>
 <div id="weekPick" class="hidden"><label for="weekSel">Semaine</label><div class="wk"><button type="button" id="wPrev" aria-label="Semaine précédente">‹</button><select id="weekSel"></select><button type="button" id="wNext" aria-label="Semaine suivante">›</button></div></div>
-<div id="dayBox" class="tablewrap"><table id="dateResultsTable"><thead><tr><th>Agent</th><th>Journée</th></tr></thead><tbody id="dateResults"></tbody></table></div>
+<div id="dayBox" class="tablewrap"><table id="dateResultsTable"><thead><tr><th>Agent</th><th>Journée</th><th></th></tr></thead><tbody id="dateResults"></tbody></table></div>
 <div id="weekBox" class="tablewrap hidden"><table id="weekTable"><thead id="weekHead"></thead><tbody id="weekResults"></tbody></table></div>
 </section>
 
@@ -437,7 +458,7 @@ function updateWeek(){
   const sp=PAIRS[c+">"+aft],ep=PAIRS[bef+">"+c];
   if(sp)h+=`<i class="lk ls${i==6?" edge":""}"><b>${sp}</b></i>`;
   if(ep)h+=`<i class="lk le${i==0?" edge":""}">${i==0?`<b>${ep}</b>`:""}</i>`;
-  return {c,h,i}}).map((x,_,all)=>{const row=all.some(y=>y.h);return `<td>${weekCode(x.c)}${x.h||(row?'<i class="lk sp"></i>':"")}</td>`}).join("")+"</tr>").join("");
+  return {c,h,i,a,d}}).map((x,_,all)=>{const row=all.some(y=>y.h);return `<td data-a="${x.a}" data-d="${x.d}">${weekCode(x.c)}${x.h||(row?'<i class="lk sp"></i>':"")}</td>`}).join("")+"</tr>").join("");
 }
 function setMode(m){MODE=m;$("modeDay").classList.toggle("on",m==="day");$("modeWeek").classList.toggle("on",m==="week");update2()}
 function rosterFor(d){let r=DATA.rosters[0].agents;DATA.rosters.forEach(x=>{if(x.from<=d)r=x.agents});return r}
@@ -465,7 +486,7 @@ function infoHtml(a,d,c){
  if(!/^K/.test(c)||d<"2026-12-13")return "";
  const hh=(DATA.hours_ex&&DATA.hours_ex[a+"|"+d])||(DATA.hours&&DATA.hours[c]);if(!hh)return "";
  const bef=DATA.schedule[a]?.[addDays(d,-1)]||"",aft=DATA.schedule[a]?.[addDays(d,1)]||"";
- const sp=PAIRS[c+">"+aft],ep=PAIRS[bef+">"+c],cl=PAIRS[c]&&c.includes("-")?PAIRS[c]:(sp||ep||"");const lab=ep&&!sp?"Retour découché ":"Découché ";
+ const sp=PAIRS[c+">"+aft],ep=PAIRS[bef+">"+c],cl=PAIRS[c]&&c.includes("-")?PAIRS[c]:(sp||ep||"");const lab=ep&&!sp?"Retour découché ":sp&&!ep?"Aller découché ":"Découché ";
  let h="";if(hh[0])h+=`<div class="h"><small>Prise</small>${hh[0]}</div>`;
  if(hh[0]&&hh[1]&&cl)return `<div class="info">${h}<div class="dc">${lab}${cl}</div><div class="h"><small>Fin</small>${hh[1]}</div></div>`;
  if(!hh[0]&&hh[1]&&cl)return `<div class="info"><div class="dc">${lab}${cl}</div><div class="h"><small>Fin</small>${hh[1]}</div></div>`;
@@ -480,7 +501,7 @@ function update2(){
  $("dayBox").classList.toggle("hidden",MODE!=="day");$("weekBox").classList.toggle("hidden",MODE!=="week");$("dayPick").classList.toggle("hidden",MODE!=="day");$("weekPick").classList.toggle("hidden",MODE!=="week");
  if(MODE==="week"){updateWeek();return}
  const d=$("date2").value,t=$("dateResults");t.innerHTML="";
- [...rosterFor(d)].sort((x,y)=>x.localeCompare(y,"fr")).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td>`;t.appendChild(tr)});
+ [...rosterFor(d)].sort((x,y)=>x.localeCompare(y,"fr")).forEach(a=>{let c=DATA.schedule[a]?.[d];let tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td class="center kcell">${renderCode(c)}</td><td class="hcell">${c?infoHtml(a,d,c):""}</td>`;t.appendChild(tr)});
 }
 let KS=[];
 // La liste ne propose que les journées K réellement faites par au moins un agent à la date choisie
@@ -499,4 +520,10 @@ function update3(){
 }
 fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;init()});
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body></html>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script><div id="hrsCard"></div>
+<script>document.addEventListener("click",e=>{const c=document.getElementById("hrsCard"),td=e.target.closest("#weekTable td[data-a]"),b=td&&e.target.closest(".badge");
+if(!b||!td){c.style.display="none";return}
+const code=td.dataset.code||b.firstChild.textContent.trim(),a=td.dataset.a,d=td.dataset.d,full=DATA.schedule[a]?.[d]||"",inf=infoHtml(a,d,full);
+if(!inf){c.style.display="none";return}
+const dn=new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","");c.innerHTML=`<div class="row"><div class="who">${a}<br>${dn}</div><b>${full.replace("-","<br>")}</b>${inf}</div>`;c.style.display="block"});</script>
+</body></html>
